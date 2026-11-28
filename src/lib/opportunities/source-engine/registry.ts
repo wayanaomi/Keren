@@ -28,6 +28,18 @@ export const OPPORTUNITY_SOURCE_REGISTRY: OpportunitySourceDefinition[] = [
     pollIntervalMinutes: 720,
   },
   {
+    key: "jica-consultant-contracts",
+    name: "JICA — Consultant Contract Procurement",
+    organization: "Japan International Cooperation Agency (JICA)",
+    category: "International consultancy procurement",
+    method: "HTML",
+    opportunityType: "TENDER",
+    websiteUrl: "https://www.jica.go.jp/english/",
+    listingUrl: "https://www2.jica.go.jp/ja/announce/index.php?contract=1",
+    termsUrl: "https://www.jica.go.jp/announce/manual/guideline/consultant/20220330.html",
+    pollIntervalMinutes: 1440,
+  },
+  {
     key: "afdb-project-procurement",
     automated: false,
     name: "African Development Bank — Project Procurement",

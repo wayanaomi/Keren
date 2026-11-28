@@ -16,6 +16,9 @@ import {
 import {
   importTETFundOpportunities,
 } from "@/lib/opportunities/sources/tetfund";
+import {
+  importJicaConsultantOpportunities,
+} from "@/lib/opportunities/sources/jica";
 
 const SOURCES_PATH = "/admin/opportunities/sources";
 
@@ -106,6 +109,10 @@ export async function runOpportunitySourceAction(
 
       case "tetfund-opportunities":
         result = await importTETFundOpportunities(admin.id);
+        break;
+
+      case "jica-consultant-contracts":
+        result = await importJicaConsultantOpportunities(admin.id);
         break;
 
       default:

@@ -270,6 +270,7 @@ export default async function OpportunitySourcesPage({
                 (source.key === "grants-gov" ||
                   source.key === "ted" ||
                   source.key === "tetfund-opportunities" ||
+                  source.key === "jica-consultant-contracts" ||
                   source.method === "RSS" ||
                   source.method === "ATOM");
 

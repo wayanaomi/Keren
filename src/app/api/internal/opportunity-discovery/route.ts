@@ -2,7 +2,7 @@ import { runNextDueOpportunitySource } from "@/lib/opportunities/source-engine/s
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export async function POST(request: Request) {
   const secret = process.env.OPPORTUNITY_DISCOVERY_INTERNAL_SECRET;

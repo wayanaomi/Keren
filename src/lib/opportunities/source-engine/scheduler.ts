@@ -20,6 +20,9 @@ import {
 import {
   importFeedOpportunities,
 } from "./feeds";
+import {
+  importJicaConsultantOpportunities,
+} from "../sources/jica";
 
 interface SchedulerEnvironment {
   VERCEL_ENV?: string;
@@ -58,6 +61,9 @@ const SOURCE_IMPORTERS: Record<string, Importer> = {
 
   "tetfund-opportunities": () =>
     importTETFundOpportunities(null, "SCHEDULED"),
+
+  "jica-consultant-contracts": () =>
+    importJicaConsultantOpportunities(null, "SCHEDULED"),
 };
 
 function errorMessage(error: unknown): string {
