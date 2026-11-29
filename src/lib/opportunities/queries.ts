@@ -1,12 +1,14 @@
 import { db } from "@/lib/db";
 import type { OpportunityType, Prisma } from "@prisma/client";
 import type { OpportunityFilterInput } from "@/lib/validators/opportunity";
+import { getPublicOpportunityAccessError } from "@/lib/opportunities/public-access";
 
 export async function listOpportunities(filters: OpportunityFilterInput) {
   const now = new Date();
   const where: Prisma.OpportunityWhereInput = {
     status: "PUBLISHED",
-    verificationStatus: { not: "EXPIRED" },
+    verificationStatus: "VERIFIED",
+    eligibilityStatus: "VERIFIED_ELIGIBLE",
     AND: [
       {
         OR: [
@@ -57,7 +59,15 @@ export async function listOpportunities(filters: OpportunityFilterInput) {
           ? { createdAt: "desc" }
           : { createdAt: "desc" };
 
-  return db.opportunity.findMany({ where, orderBy, take: 50 });
+  const opportunities = await db.opportunity.findMany({
+    where,
+    orderBy,
+    take: 50,
+  });
+
+  return opportunities.filter(
+    (opportunity) => !getPublicOpportunityAccessError(opportunity, now),
+  );
 }
 
 export async function getOpportunityById(id: string) {
@@ -68,13 +78,23 @@ export async function getOpportunityById(id: string) {
 
   if (!opportunity) return null;
 
-  // Auto-expire: never present a passed deadline as still verified/open.
-  if (opportunity.deadline && opportunity.deadline < new Date() && opportunity.verificationStatus !== "EXPIRED") {
-    return db.opportunity.update({
+  const now = new Date();
+
+  // Expire overdue records, but never return them as open opportunities.
+  if (
+    opportunity.deadline &&
+    opportunity.deadline < now &&
+    opportunity.verificationStatus !== "EXPIRED"
+  ) {
+    await db.opportunity.update({
       where: { id },
       data: { verificationStatus: "EXPIRED" },
-      include: { questions: { orderBy: { order: "asc" } } },
     });
+    return null;
+  }
+
+  if (getPublicOpportunityAccessError(opportunity, now)) {
+    return null;
   }
 
   return opportunity;

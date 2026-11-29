@@ -8,10 +8,8 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePlatformAdmin } from "@/lib/auth/session";
 import { opportunitySchema } from "@/lib/validators/opportunity";
-import {
-  getImportedOpportunityPublicationError,
-  isOfficialEvidenceUrl,
-} from "@/lib/opportunities/source-engine/review";
+import { isOfficialEvidenceUrl } from "@/lib/opportunities/source-engine/review";
+import { getPublicOpportunityAccessError } from "@/lib/opportunities/public-access";
 
 type QuestionInput = {
   id: string;
@@ -359,10 +357,49 @@ export async function createOpportunityAction(
   const eligibilityReview = parseEligibilityReview(formData, admin.id);
   if ("error" in eligibilityReview) return { error: eligibilityReview.error };
 
+  const createStatus = parsed.data.status ?? "DRAFT";
+  const createVerificationStatus =
+    parsed.data.verificationStatus ?? "NEEDS_VERIFICATION";
+  const createEligibilityStatus = eligibilityReview.data.eligibilityStatus;
+  const createEvidenceUrl = eligibilityReview.data.eligibilityEvidenceUrl;
+  const createOfficialUrls = [parsed.data.sourceUrl ?? null];
+
+  const createHasEligibilityDecision =
+    createEligibilityStatus === "VERIFIED_ELIGIBLE" ||
+    createEligibilityStatus === "VERIFIED_INELIGIBLE";
+
+  if (
+    createHasEligibilityDecision &&
+    (!createEvidenceUrl || !isOfficialEvidenceUrl(createEvidenceUrl, createOfficialUrls))
+  ) {
+    return {
+      error:
+        "Eligibility evidence must link to the same official publisher host as the opportunity source.",
+    };
+  }
+
+  const createCandidate = {
+    ...parsed.data,
+    ...eligibilityReview.data,
+    status: createStatus,
+    verificationStatus: createVerificationStatus,
+    eligibilityStatus: createEligibilityStatus,
+    eligibilityEvidenceUrl: createEvidenceUrl,
+  };
+
+  if (createStatus === "PUBLISHED") {
+    const publicationError =
+      getPublicOpportunityAccessError(createCandidate);
+
+    if (publicationError) return { error: publicationError };
+  }
+
   const opportunity = await db.opportunity.create({
     data: {
       ...parsed.data,
       ...eligibilityReview.data,
+      status: createStatus,
+      verificationStatus: createVerificationStatus,
       createdById: admin.id,
       questions: {
         create: (questionResult.questions ?? []).map((question) => ({
@@ -403,6 +440,9 @@ export async function updateOpportunityAction(
         where: { id: opportunityId },
         select: {
           verificationStatus: true,
+          status: true,
+          openingDate: true,
+          applicationUrl: true,
           deadline: true,
           sourceUrl: true,
           eligibilityStatus: true,
@@ -439,31 +479,66 @@ export async function updateOpportunityAction(
           : null,
       };
 
-      const isSourceBacked = existingOpportunity.sourceItems.length > 0;
-      const officialUrls = [
-        existingOpportunity.sourceUrl,
+      const finalStatus =
+        parsed.data.status ?? existingOpportunity.status;
+      const finalVerificationStatus =
+        parsed.data.verificationStatus ?? existingOpportunity.verificationStatus;
+      const finalEligibilityStatus =
+        eligibilityReviewData.eligibilityStatus;
+      const finalEvidenceUrl =
+        eligibilityReviewData.eligibilityEvidenceUrl;
+
+      const finalSourceUrl =
+        parsed.data.sourceUrl !== undefined
+          ? parsed.data.sourceUrl
+          : existingOpportunity.sourceUrl;
+
+      const finalOfficialUrls = [
+        finalSourceUrl,
         ...existingOpportunity.sourceItems.map((item) => item.sourceUrl),
       ];
+
       if (
-        isSourceBacked &&
         isEligibilityDecision &&
-        eligibilityReviewData.eligibilityEvidenceUrl &&
-        !isOfficialEvidenceUrl(eligibilityReviewData.eligibilityEvidenceUrl, officialUrls)
+        (!finalEvidenceUrl || !isOfficialEvidenceUrl(finalEvidenceUrl, finalOfficialUrls))
       ) {
-        throw new Error("Eligibility evidence must link to the same official publisher host as the imported notice.");
+        throw new Error(
+          "Eligibility evidence must link to the same official publisher host as the opportunity source."
+        );
       }
 
-      if (parsed.data.status === "PUBLISHED" && isSourceBacked) {
-        const finalDeadline = parsed.data.deadline ?? existingOpportunity.deadline;
-        const reviewError = getImportedOpportunityPublicationError({
-          verificationStatus: existingOpportunity.verificationStatus,
-          eligibilityStatus: eligibilityReviewData.eligibilityStatus,
-          eligibilityEvidenceUrl: eligibilityReviewData.eligibilityEvidenceUrl,
-          officialUrls,
-          deadline: finalDeadline,
-        });
-        if (reviewError) throw new Error(reviewError);
+      if (finalStatus === "PUBLISHED") {
+        const finalCandidate = {
+          status: finalStatus,
+          verificationStatus: finalVerificationStatus,
+          eligibilityStatus: finalEligibilityStatus,
+          eligibilityEvidenceUrl: finalEvidenceUrl,
+          openingDate:
+            parsed.data.openingDate !== undefined
+              ? parsed.data.openingDate
+              : existingOpportunity.openingDate,
+          deadline:
+            parsed.data.deadline !== undefined
+              ? parsed.data.deadline
+              : existingOpportunity.deadline,
+          applicationUrl:
+            parsed.data.applicationUrl !== undefined
+              ? parsed.data.applicationUrl
+              : existingOpportunity.applicationUrl,
+        };
+
+        const publicationError =
+          getPublicOpportunityAccessError(finalCandidate);
+
+        if (publicationError) throw new Error(publicationError);
+
+        if ((!finalEvidenceUrl || !isOfficialEvidenceUrl(finalEvidenceUrl, finalOfficialUrls))) {
+          throw new Error(
+            "Eligibility evidence must link to the same official publisher host as the opportunity source."
+          );
+        }
       }
+
       const existingQuestions = await tx.applicationQuestionTemplate.findMany({
         where: { opportunityId },
         select: { id: true },
