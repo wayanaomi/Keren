@@ -5,15 +5,15 @@ import {
 } from "./feeds";
 import type { OpportunitySourceDefinition } from "./types";
 
-const afdbSource: OpportunitySourceDefinition = {
-  key: "afdb-project-procurement",
-  name: "African Development Bank — Project Procurement",
-  organization: "African Development Bank Group",
-  category: "Development project procurement",
+const rssFixtureSource: OpportunitySourceDefinition = {
+  key: "rss-fixture",
+  name: "Example Public Agency — Procurement Notices",
+  organization: "Example Public Agency",
+  category: "Public-sector procurement",
   method: "RSS",
   opportunityType: "TENDER",
-  websiteUrl: "https://www.afdb.org/",
-  listingUrl: "https://www.afdb.org/en/projects-and-operations/procurement.xml",
+  websiteUrl: "https://example.org/",
+  listingUrl: "https://example.org/feed.xml",
 };
 
 const ncairSource: OpportunitySourceDefinition = {
@@ -106,7 +106,7 @@ describe("normalizeFeedEntries", () => {
     </item></channel></rss>`;
 
     const entries = parseFeedEntries(xml, "RSS");
-    const result = normalizeFeedEntries(entries, afdbSource);
+    const result = normalizeFeedEntries(entries, rssFixtureSource);
 
     expect(result.skipped).toBe(0);
     expect(result.items).toHaveLength(1);
@@ -277,7 +277,7 @@ describe("normalizeFeedEntries", () => {
     </channel></rss>`;
 
     const entries = parseFeedEntries(xml, "RSS");
-    const result = normalizeFeedEntries(entries, afdbSource);
+    const result = normalizeFeedEntries(entries, rssFixtureSource);
 
     expect(result.items).toHaveLength(0);
     expect(result.skipped).toBe(2);

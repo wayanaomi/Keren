@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   importTed: vi.fn(),
   importTETFund: vi.fn(),
   importJICA: vi.fn(),
+  importWellcome: vi.fn(),
   importFeed: vi.fn(),
 }));
 
@@ -36,6 +37,10 @@ vi.mock("../sources/tetfund", () => ({
 
 vi.mock("../sources/jica", () => ({
   importJicaConsultantOpportunities: mocks.importJICA,
+}));
+
+vi.mock("../sources/wellcome", () => ({
+  importWellcomeResearchSchemes: mocks.importWellcome,
 }));
 
 vi.mock("./feeds", () => ({
@@ -70,6 +75,7 @@ beforeEach(() => {
   mocks.importTed.mockResolvedValue(successResult);
   mocks.importTETFund.mockResolvedValue(successResult);
   mocks.importJICA.mockResolvedValue(successResult);
+  mocks.importWellcome.mockResolvedValue(successResult);
   mocks.importFeed.mockResolvedValue(successResult);
 });
 
@@ -135,6 +141,8 @@ describe("runNextDueOpportunitySource", () => {
             "fcdo-international-development-funding",
             "ncair-opportunities",
             "tetfund-opportunities",
+            "act-foundation-grant-cycle",
+            "wellcome-research-schemes",
           ],
         },
         nextRunAt: { lte: now },
@@ -193,6 +201,22 @@ describe("runNextDueOpportunitySource", () => {
     expect(result).toMatchObject({
       status: "COMPLETED",
       sourceKey: "jica-consultant-contracts",
+    });
+  });
+
+  it("dispatches Wellcome through its dedicated importer", async () => {
+    mocks.sourceFindFirst.mockResolvedValue({
+      key: "wellcome-research-schemes",
+    });
+
+    const result = await runNextDueOpportunitySource({
+      env: enabledEnvironment,
+    });
+
+    expect(mocks.importWellcome).toHaveBeenCalledWith(null, "SCHEDULED");
+    expect(result).toMatchObject({
+      status: "COMPLETED",
+      sourceKey: "wellcome-research-schemes",
     });
   });
 

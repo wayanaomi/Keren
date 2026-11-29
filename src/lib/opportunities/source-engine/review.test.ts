@@ -4,11 +4,11 @@ import {
   isOfficialEvidenceUrl,
 } from "./review";
 
-const officialUrls: string[] = ["https://www.nddc.gov.ng/tenders/123"];
+const officialUrls: string[] = ["https://www.example.com/tenders/123"];
 const base = {
   verificationStatus: "VERIFIED" as const,
   eligibilityStatus: "VERIFIED_ELIGIBLE" as const,
-  eligibilityEvidenceUrl: "https://www.nddc.gov.ng/tenders/123#eligibility",
+  eligibilityEvidenceUrl: "https://www.example.com/tenders/123#eligibility",
   officialUrls,
   deadline: new Date("2026-12-12T23:59:59.999Z"),
   now: new Date("2026-11-21T00:00:00.000Z"),
@@ -46,18 +46,18 @@ describe("imported opportunity publication review", () => {
 
   it("accepts an HTTPS subdomain of the official publisher", () => {
     expect(isOfficialEvidenceUrl(
-      "https://procurement.nddc.gov.ng/notices/123",
+      "https://procurement.example.com/notices/123",
       officialUrls,
     )).toBe(true);
   });
 
   it("rejects credentials and non-HTTPS evidence URLs", () => {
     expect(isOfficialEvidenceUrl(
-      "http://www.nddc.gov.ng/tenders/123",
+      "http://www.example.com/tenders/123",
       officialUrls,
     )).toBe(false);
     expect(isOfficialEvidenceUrl(
-      "https://user:password@www.nddc.gov.ng/tenders/123",
+      "https://user:password@www.example.com/tenders/123",
       officialUrls,
     )).toBe(false);
   });

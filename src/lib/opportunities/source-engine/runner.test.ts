@@ -254,17 +254,17 @@ describe("runOpportunitySourceImport", () => {
     const first = makeCandidate({
       opportunity: {
         title: "Rural Roads Rehabilitation",
-        funder: "NDDC",
+        funder: "Example Public Agency",
         type: "TENDER",
-        description: "Official NDDC tender notice.",
+        description: "Official public-agency tender notice.",
         openingDate: new Date("2026-11-14T00:00:00.000Z"),
         deadline: new Date("2026-12-12T23:59:59.999Z"),
       },
     });
     const second = makeCandidate({
       externalId: "feed-duplicate-2",
-      sourceUrl: "https://www.nddc.gov.ng/procurement/TND-2026-000015",
-      canonicalUrl: "https://www.nddc.gov.ng/procurement/TND-2026-000015",
+      sourceUrl: "https://procurement.example.com/notices/TND-2026-000015",
+      canonicalUrl: "https://procurement.example.com/notices/TND-2026-000015",
       opportunity: {
         ...first.opportunity,
         description: "A differently formatted official tender notice.",
@@ -277,7 +277,7 @@ describe("runOpportunitySourceImport", () => {
     mocks.opportunityFindUnique.mockResolvedValue({ id: "canonical-opportunity" });
 
     const result = await runOpportunitySourceImport({
-      source: { ...source, key: "nddc-second-source", name: "NDDC mirror" },
+      source: { ...source, key: "example-second-source", name: "Example agency mirror" },
       adminUserId: "admin-1",
       fetchItems: async () => mockFetchedItems([second]),
     });

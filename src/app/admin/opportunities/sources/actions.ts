@@ -19,6 +19,23 @@ import {
 import {
   importJicaConsultantOpportunities,
 } from "@/lib/opportunities/sources/jica";
+import {
+  importACTFoundationGrantCycle,
+} from "@/lib/opportunities/sources/act-foundation";
+import {
+  importWellcomeResearchSchemes,
+} from "@/lib/opportunities/sources/wellcome";
+import {
+  importTEFEntrepreneurshipProgramme,
+} from "@/lib/opportunities/sources/tef";
+
+import {
+  importGoogleAfricaAccelerator,
+} from "@/lib/opportunities/sources/google-startups-africa";
+
+import {
+  importSeedstarsOpenCalls,
+} from "@/lib/opportunities/sources/seedstars";
 
 const SOURCES_PATH = "/admin/opportunities/sources";
 
@@ -96,9 +113,6 @@ export async function runOpportunitySourceAction(
         result = await importTedOpportunities(admin.id);
         break;
 
-      case "afdb-project-procurement":
-        redirect(`${SOURCES_PATH}?error=access-restricted`);
-
       case "fcdo-international-development-funding":
         result = await importFeedOpportunities(admin.id, sourceKey);
         break;
@@ -113,6 +127,26 @@ export async function runOpportunitySourceAction(
 
       case "jica-consultant-contracts":
         result = await importJicaConsultantOpportunities(admin.id);
+        break;
+
+      case "act-foundation-grant-cycle":
+        result = await importACTFoundationGrantCycle(admin.id, "MANUAL");
+        break;
+
+      case "wellcome-research-schemes":
+        result = await importWellcomeResearchSchemes(admin.id);
+        break;
+
+      case "tef-entrepreneurship-programme":
+        result = await importTEFEntrepreneurshipProgramme(admin.id, "MANUAL");
+        break;
+
+      case "google-startups-accelerator-africa":
+        result = await importGoogleAfricaAccelerator(admin.id, "MANUAL");
+        break;
+
+      case "seedstars-open-calls":
+        result = await importSeedstarsOpenCalls(admin.id, "MANUAL");
         break;
 
       default:

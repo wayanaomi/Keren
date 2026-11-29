@@ -14,6 +14,12 @@ export async function listOpportunities(filters: OpportunityFilterInput) {
           { deadline: { gte: now } },
         ],
       },
+      {
+        OR: [
+          { openingDate: null },
+          { openingDate: { lte: now } },
+        ],
+      },
     ],
   };
 

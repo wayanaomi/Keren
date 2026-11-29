@@ -23,6 +23,12 @@ import {
 import {
   importJicaConsultantOpportunities,
 } from "../sources/jica";
+import {
+  importACTFoundationGrantCycle,
+} from "../sources/act-foundation";
+import {
+  importWellcomeResearchSchemes,
+} from "../sources/wellcome";
 
 interface SchedulerEnvironment {
   VERCEL_ENV?: string;
@@ -64,6 +70,12 @@ const SOURCE_IMPORTERS: Record<string, Importer> = {
 
   "jica-consultant-contracts": () =>
     importJicaConsultantOpportunities(null, "SCHEDULED"),
+
+  "act-foundation-grant-cycle": () =>
+    importACTFoundationGrantCycle(null, "SCHEDULED"),
+
+  "wellcome-research-schemes": () =>
+    importWellcomeResearchSchemes(null, "SCHEDULED"),
 };
 
 function errorMessage(error: unknown): string {

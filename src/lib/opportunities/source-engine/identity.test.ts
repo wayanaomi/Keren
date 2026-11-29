@@ -48,14 +48,14 @@ describe("createOpportunityIdentityHash", () => {
   it("matches the same dated notice across source URLs", () => {
     const first = createOpportunityIdentityHash({
       title: "  Rural Roads Rehabilitation ",
-      funder: "NDDC",
+      funder: "Example Public Agency",
       type: "TENDER",
       openingDate: "2026-11-14T00:00:00.000Z",
       deadline: "2026-12-12T23:59:59.999Z",
     });
     const second = createOpportunityIdentityHash({
       title: "rural roads rehabilitation",
-      funder: "NDDC",
+      funder: "Example Public Agency",
       type: "TENDER",
       openingDate: "2026-11-14T08:00:00.000Z",
       deadline: "2026-12-12T12:00:00.000Z",
@@ -68,14 +68,14 @@ describe("createOpportunityIdentityHash", () => {
   it("uses a publisher-scoped official reference when available", () => {
     expect(createOpportunityIdentityHash({
       title: "Media Monitoring Procurement",
-      funder: "African Development Bank",
+      funder: "Example Development Agency",
       type: "RFP",
-      reference: "ADB/RFP/TCGS/2026/0243",
+      reference: "EXAMPLE/RFP/TCGS/2026/0243",
     })).toBe(createOpportunityIdentityHash({
       title: "Different translated notice title",
-      funder: "African Development Bank",
+      funder: "Example Development Agency",
       type: "RFP",
-      reference: "ADB/RFP/TCGS/2026/0243",
+      reference: "EXAMPLE/RFP/TCGS/2026/0243",
     }));
   });
 
